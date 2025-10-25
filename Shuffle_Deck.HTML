@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarot Card Spreads - Calculator Shuffle</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            background: #f9f5f0;
+            color: #333;
+            margin: 30px;
+            line-height: 1.6;
+        }
+        h1 {
+            text-align: center;
+            color: #5d4037;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        label, select, button {
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        select, button {
+            padding: 10px;
+ пораз: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #8d6e63;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #6d4c41;
+        }
+        #output {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px dashed #d7ccc8;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+        .spread-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #6d4c41;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .position {
+            font-weight: bold;
+            color: #8d6e63;
+        }
+        .card-name {
+            font-size: 1.2em;
+            color: #5d4037;
+        }
+        .desc {
+            font-style: italic;
+            color: #555;
+            margin-top: 5px;
+        }
+        .note {
+            font-size: 0.9em;
+            color: #777;
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 Tarot Calculator Shuffle</h1>
+        <p style="text-align:center;">Cards are drawn <strong>with replacement</strong> — like shuffling after every pull. Duplicates are possible.</p>
+
+        <label for="spread">Choose Your Spread:</label>
+        <select id="spread">
+            <option value="one-card">1. One-Card Spread</option>
+            <option value="three-card">2. Three-Card Spread</option>
+            <option value="celtic-cross">3. Celtic Cross (10 Cards)</option>
+            <option value="horseshoe">4. Horseshoe Spread (7 Cards)</option>
+            <option value="relationship">5. Relationship Spread (6 Cards)</option>
+           1            <option value="decision">6. Decision Spread (7 Cards)</option>
+            <option value="chakra">7. Chakra Spread (7 Cards)</option>
+            <option value="astrological">8. Astrological Spread (12 Cards)</option>
+            <option value="year-ahead">9. Year-Ahead Spread (12 Cards)</option>
+            <option value="shadow-work">10. Shadow Work Spread (5 Cards)</option>
+        </select>
+
+        <button onclick="shuffleDeck()">Shuffle Deck</button>
+
+        <div id="output"></div>
+        <p class="note">Refresh or click again for a new reading.</p>
+    </div>
+
+    <script>
+        // Tarot Deck (78 cards)
+        const cards = [
+            { name: "The Fool", desc: "New beginnings, innocence, leap of faith" },
+            { name: "The Magician", desc: "Manifestation, skill, willpower" },
+            { name: "The High Priestess", desc: "Intuition, hidden knowledge, mystery" },
+            { name: "The Empress", desc: "Nurturing, fertility, abundance" },
+            { name: "The Emperor", desc: "Authority, structure, stability" },
+            { name: "The Hierophant", desc: "Tradition, spiritual guidance, conformity" },
+            { name: "The Lovers", desc: "Union, choices, harmony" },
+            { name: "The Chariot", desc: "Determination, control, victory" },
+            { name: "Strength", desc: "Inner strength, courage, compassion" },
+            { name: "The Hermit", desc: "Reflection, solitude, inner guidance" },
+            { name: "Wheel of Fortune", desc: "Cycles, destiny, turning point" },
+            { name: "Justice", desc: "Truth, fairness, law" },
+            { name: "The Hanged Man", desc: "Surrender, new perspective, letting go" },
+            { name: "Death", desc: "Endings, transformation, renewal" },
+            { name: "Temperance", desc: "Balance, moderation, harmony" },
+            { name: "The Devil", desc: "Bondage, temptation, materialism" },
+            { name: "The Tower", desc: "Sudden change, upheaval, revelation" },
+            { name: "The Star", desc: "Hope, inspiration, renewal" },
+            { name: "The Moon", desc: "Illusion, intuition, uncertainty" },
+            { name: "The Sun", desc: "Joy, success, vitality" },
+            { name: "Judgment", desc: "Awakening, reflection, reckoning" },
+            { name: "The World", desc: "Completion, achievement, wholeness" },
+            { name: "Ace of Wands", desc: "Inspiration, opportunity, potential" },
+            { name: "Two of Wands", desc: "Planning, decisions, progress" },
+            { name: "Three of Wands", desc: "Expansion, foresight, growth" },
+            { name: "Four of Wands", desc: "Celebration, community, harmony" },
+            { name: "Five of Wands", desc: "Conflict, competition, tension" },
+            { name: "Six of Wands", desc: "Victory, recognition, success" },
+            { name: "Seven of Wands", desc: "Defense, perseverance, challenge" },
+            { name: "Eight of Wands", desc: "Speed, movement, progress" },
+            { name: "Nine of Wands", desc: "Resilience, persistence, boundaries" },
+            { name: "Ten of Wands", desc: "Burden, responsibility, hard work" },
+            { name: "Page of Wands", desc: "Exploration, enthusiasm, discovery" },
+            { name: "Knight of Wands", desc: "Passion, action, adventure" },
+            { name: "Queen of Wands", desc: "Confidence, independence, charisma" },
+            { name: "King of Wands", desc: "Leadership, vision, influence" },
+            { name: "Ace of Cups", desc: "Love, compassion, new relationships" },
+            { name: "Two of Cups", desc: "Partnership, connection, unity" },
+            { name: "Three of Cups", desc: "Friendship, celebration, community" },
+            { name: "Four of Cups", desc: "Apathy, contemplation, reevaluation" },
+            { name: "Five of Cups", desc: "Loss, grief, disappointment" },
+            { name: "Six of Cups", desc: "Nostalgia, childhood, innocence" },
+            { name: "Seven of Cups", desc: "Choices, illusion, imagination" },
+            { name: "Eight of Cups", desc: "Withdrawal, moving on, searching" },
+            { name: "Nine of Cups", desc: "Satisfaction, gratitude, wish fulfillment" },
+            { name: "Ten of Cups", desc: "Happiness, family, harmony" },
+            { name: "Page of Cups", desc: "Curiosity, imagination, possibility" },
+            { name: "Knight of Cups", desc: "Romance, charm, idealism" },
+            { name: "Queen of Cups", desc: "Compassion, intuition, nurturing" },
+            { name: "King of Cups", desc: "Balance, wisdom, emotional control" },
+            { name: "Ace of Swords", desc: "Clarity, truth, breakthroughs" },
+            { name: "Two of Swords", desc: "Difficult choices, indecision, stalemate" },
+            { name: "Three of Swords", desc: "Heartbreak, sorrow, grief" },
+            { name: "Four of Swords", desc: "Rest, recovery, contemplation" },
+            { name: "Five of Swords", desc: "Conflict, defeat, discord" },
+            { name: "Six of Swords", desc: "Transition, moving forward, change" },
+            { name: "Seven of Swords", desc: "Deception, strategy, betrayal" },
+            { name: "Eight of Swords", desc: "Restriction, limitation, fear" },
+            { name: "Nine of Swords", desc: "Anxiety, worry, nightmares" },
+            { name: "Ten of Swords", desc: "Painful ending, betrayal, loss" },
+            { name: "Page of Swords", desc: "Curiosity, vigilance, communication" },
+            { name: "Knight of Swords", desc: "Ambition, drive, haste" },
+            { name: "Queen of Swords", desc: "Perception, independence, clarity" },
+            { name: "King of Swords", desc: "Authority, intellect, truth" },
+            { name: "Ace of Pentacles", desc: "Opportunity, prosperity, foundation" },
+            { name: "Two of Pentacles", desc: "Balance, adaptability, priorities" },
+            { name: "Three of Pentacles", desc: "Teamwork, collaboration, skill" },
+            { name: "Four of Pentacles", desc: "Security, control, stability" },
+            { name: "Five of Pentacles", desc: "Hardship, struggle, poverty" },
+            { name: "Six of Pentacles", desc: "Generosity, charity, fairness" },
+            { name: "Seven of Pentacles", desc: "Patience, assessment, long-term view" },
+            { name: "Eight of Pentacles", desc: "Apprenticeship, mastery, dedication" },
+            { name: "Nine of Pentacles", desc: "Luxury, self-sufficiency, refinement" },
+            { name: "Ten of Pentacles", desc: "Legacy, inheritance, culmination" },
+            { name: "Page of Pentacles", desc: "Study, ambition, practicality" },
+            { name: "Knight of Pentacles", desc: "Responsibility, routine, reliability" },
+            { name: "Queen of Pentacles", desc: "Nurture, security, abundance" },
+            { name: "King of Pentacles", desc: "Wealth, security, mastery of resources" }
+        ];
+
+        // All Spread Definitions
+        const spreads = {
+            "one-card": {
+                name: "One-Card Spread",
+                desc: "Quick daily guidance or yes/no reflection.",
+                positions: ["Energy to Embrace Today"]
+            },
+            "three-card": {
+                name: "Three-Card Spread",
+                desc: "Past • Present • Future | Mind • Body • Spirit | Situation • Action • Outcome",
+                positions: ["Past", "Present", "Future"]
+            },
+            "celtic-cross": {
+                name: "Celtic Cross",
+                desc: "Classic 10-card deep dive into any situation.",
+                positions: [
+                    "1. Present Situation",
+                    "2. Challenge / Obstacle",
+                    "3. Past Influences",
+                    "4. Near Future",
+                    "5. Goals / Aspirations (Above)",
+                    "6. Subconscious / Foundation (Below)",
+                    "7. Advice / Your Approach",
+                    "8. External Influences",
+                    "9. Hopes and Fears",
+                    "10. Likely Outcome"
+                ]
+            },
+            "horseshoe": {
+                name: "Horseshoe Spread",
+                desc: "7-card journey through time and influence.",
+                positions: [
+                    "1. Past",
+                    "2. Present",
+                    "3. Future",
+                    "4. Advice",
+                    "5. External Influences",
+                    "6. Hopes and Fears",
+                    "7. Outcome"
+                ]
+            },
+            "relationship": {
+                name: "Relationship Spread",
+                desc: "6-card insight into connection and dynamics.",
+                positions: [
+                    "You",
+                    "Them",
+                    "Connection Between You",
+                    "Strength of the Bond",
+                    "Weakness / Challenge",
+                    "Potential Outcome"
+                ]
+            },
+            "decision": {
+                name: "Decision Spread",
+                desc: "Compare two paths with clarity.",
+                positions: [
+                    "The Situation",
+                    "Option A: Pros",
+                    "Option A: Cons",
+                    "Option B: Pros",
+                    "Option B: Cons",
+                    "Guidance",
+                    "Likely Result"
+                ]
+            },
+            "chakra": {
+                name: "Chakra Alignment Spread",
+                desc: "One card per energy center — detect blocks and flow.",
+                positions: [
+                    "1. Root (Survival, Security)",
+                    "2. Sacral (Creativity, Pleasure)",
+                    "3. Solar Plexus (Power, Will)",
+                    "4. Heart (Love, Compassion)",
+                    "5. Throat (Communication, Truth)",
+                    "6. Third Eye (Intuition, Vision)",
+                    "7. Crown (Spirit, Connection)"
+                ]
+            },
+            "astrological": {
+                name: "Astrological Spread",
+                desc: "12 houses of life — yearly or life overview.",
+                positions: [
+                    "1. Self & Identity",
+                    "2. Values & Resources",
+                    "3. Communication & Siblings",
+                    "4. Home & Family",
+                    "5. Creativity & Romance",
+                    "6. Health & Service",
+                    "7. Partnerships",
+                    "8. Transformation & Shared Resources",
+                    "9. Philosophy & Travel",
+                    "10. Career & Public Life",
+                    "11. Friends & Community",
+                    "12. Subconscious & Secrets"
+                ]
+            },
+            "year-ahead": {
+                name: "Year-Ahead / Wheel of the Year",
+                desc: "12 months or seasons ahead.",
+                positions: [
+                    "January", "February", "March", "April",
+                    "May", "June", "July", "August",
+                    "September", "October", "November", "December"
+                ]
+            },
+            "shadow-work": {
+                name: "Shadow Work Spread",
+                desc: "Deep healing of subconscious patterns.",
+                positions: [
+                    "The Mask (What You Show)",
+                    "The Wound (Hidden Pain)",
+                    "The Truth (What Needs Acknowledgment)",
+                    "The Gift (Strength in the Shadow)",
+                    "Integration (How to Heal & Grow)"
+                ]
+            }
+        };
+
+        function shuffleDeck() {
+            const spreadId = document.getElementById('spread').value;
+            const spread = spreads[spreadId];
+            const output = document.getElementById('output');
+
+            let html = `
+                <div class="spread-title">${spread.name}</div>
+                <p style="text-align:center; color:#777; font-size:0.95em;">${spread.desc}</p>
+            `;
+
+            spread.positions.forEach(pos => {
+                const card = cards[Math.floor(Math.random() * cards.length)];
+                html += `
+                    <div class="card">
+                        <div class="position">${pos}</div>
+                        <div class="card-name">${card.name}</div>
+                        <div class="desc">${card.desc}</div>
+                    </div>
+                `;
+            });
+
+            output.innerHTML = html;
+        }
+    </script>
+</body>
+</html>
